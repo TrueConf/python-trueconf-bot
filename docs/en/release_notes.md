@@ -6,6 +6,12 @@ icon: material/note-text
 
 # List of Changes
 
+## 1.5.6
+
+**Added:**
+
+- The `CallbackQuery.from_user` property — the user (`EnvelopeAuthor`) who clicked a `command` button. The data arrives in `commandSource.actor` starting with TrueConf Server 5.5.11+; on older server versions the property returns `None`. Previously, in group chats there was no way to tell who actually clicked the button
+
 ## 1.5.5
 
 **Fixed:**

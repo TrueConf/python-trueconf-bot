@@ -15,6 +15,7 @@ from trueconf.enums.command import (
     CommandMessageVisibility,
 )
 from trueconf.enums.parse_mode import ParseMode
+from trueconf.types.author_box import EnvelopeAuthor
 from trueconf.types.content.text import TextContent
 from trueconf.types.keyboard import InlineKeyboardMarkup
 from trueconf.types.message import Message
@@ -31,6 +32,7 @@ class CommandSource(DataClassDictMixin):
     type: str
     message: Message | None = field(default=None, metadata={"deserialize": pass_through})
     button_id: str | None = field(default=None, metadata={"alias": "buttonId"})
+    actor: EnvelopeAuthor | None = field(default=None)
     wait_reply: bool = field(default=False, metadata={"alias": "waitReply"})
 
     @classmethod
@@ -71,6 +73,11 @@ class CallbackQuery(BoundToBot, DataClassDictMixin):
     @property
     def message(self) -> Message | None:
         return self.command_source.message
+
+    @property
+    def from_user(self) -> EnvelopeAuthor | None:
+        """The user who pressed the button (server 5.5.11+)."""
+        return self.command_source.actor
 
     @property
     def chat(self):

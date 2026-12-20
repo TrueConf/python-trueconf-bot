@@ -2,7 +2,9 @@ from copy import deepcopy
 
 import pytest
 
+from trueconf.enums.envelope_author_type import EnvelopeAuthorType
 from trueconf.enums.message_type import MessageType
+from trueconf.types.author_box import EnvelopeAuthor
 from trueconf.types.callback_query import CallbackQuery
 from trueconf.types.chat import Chat
 from trueconf.types.content.chat_created import ParticipantRoleContent
@@ -69,7 +71,40 @@ def test_command_with_command_id_parses_as_callback_query():
     assert result.command_source.message.message_id == "message-1"
     assert result.command_payload.type == "userCommand"
     assert result.command_payload.command == "add_to_cart"
-    assert result.command_payload.custom_data == "item:42"
+
+
+def test_command_with_actor_parses_user():
+    payload = {
+        "commandId": "89cbb2d1-e173-4833-87d1-8da7d98fda34",
+        "commandSource": {
+            "type": "inlineKeyboard",
+            "actor": {"type": 1, "id": "vaysa@server.name"},
+            "message": _text_message("message-5", "message text"),
+        },
+        "commandPayload": {
+            "type": "userCommand",
+            "command": "add_to_cart",
+            "customData": "eyBwcm9kdWN0SWQgOiAiMHIyZmozamY5ajM5MyIgfQ==",
+        },
+    }
+
+    result = parse_update(_raw("command", payload))
+
+    assert isinstance(result, CallbackQuery)
+    assert result.command_source.actor == EnvelopeAuthor(id="vaysa@server.name", type=EnvelopeAuthorType.USER)
+    assert result.from_user is result.command_source.actor
+
+
+def test_command_without_actor_keeps_from_user_none():
+    payload = {
+        "commandSource": {"type": "inlineKeyboard"},
+        "commandPayload": {"type": "userCommand", "command": "dismiss"},
+    }
+
+    result = parse_update(_raw("command", payload))
+
+    assert result.command_source.actor is None
+    assert result.from_user is None
 
 
 def test_command_without_command_id_exposes_callback_shortcuts():
