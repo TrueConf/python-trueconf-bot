@@ -408,6 +408,23 @@ async def process_age(msg: Message, state: FSMContext):
     await msg.answer("Which city do you live in?")
 ```
 
+## Buttons and FSM
+
+Inline button presses also participate in FSM. Starting with TrueConf Server 5.5.11, the button-click event (`CallbackQuery`) carries `commandSource.actor` — the user who clicked — and the handler receives `state` just like a message handler:
+
+```python
+@router.callback_query(Form.confirm)
+async def process_confirm(callback: CallbackQuery, state: FSMContext):
+    await state.update_data(confirmed=True)
+    await state.set_state(Form.city)
+    await callback.edit_message(text="Which city do you live in?", buttons=city_keyboard)
+```
+
+In a group chat, the state is separate for each user who clicks (the `USER_IN_CHAT` strategy by default): one user pressing a button does not affect another user's scenario.
+
+!!! warning
+    On TrueConf Server 5.5.6–5.5.10, the click event contains no user information, so `state` is **not injected** into `callback_query` handlers. Upgrade the server to 5.5.11+, or avoid FSM in button handlers on older versions.
+
 ## FSM strategies
 
 By default, the state is stored **separately for each user in each chat**. This works for most bots. However, in some cases, you may need different behavior.

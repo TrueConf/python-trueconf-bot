@@ -423,6 +423,49 @@ class TestFSMMiddleware:
         assert "raw_state" not in received_data
 
 
+    async def test_callback_query_with_actor_injects_fsm_state(self):
+        """On server 5.5.11+ commandSource.actor carries the clicker, so FSM state
+        becomes available in callback handlers (per-user by default strategy)."""
+        from trueconf.types import CallbackQuery
+
+        callback = CallbackQuery.from_dict(
+            {
+                "commandSource": {
+                    "type": "inlineKeyboard",
+                    "actor": {"type": 1, "id": "vaysa@server.name"},
+                    "message": {
+                        "messageId": "message-1",
+                        "chat": {"chatId": "chat_1", "chatTitle": "Chat", "chatType": 1},
+                        "timestamp": 1_725_000_000,
+                        "author": {"id": "bot@server.trueconf.name", "type": 1},
+                        "box": {"id": 1, "position": "incoming"},
+                        "type": 200,
+                        "content": {"text": "Кнопки", "parseMode": "html"},
+                        "isEdited": False,
+                    },
+                },
+                "commandPayload": {"type": "userCommand", "command": "confirm"},
+            }
+        )
+
+        storage = MemoryStorage()
+        fsm = FSMManager(storage=storage)
+        mw = FSMMiddleware(fsm)
+        data: dict = {"bot": FakeBot()}
+
+        received_data: dict = {}
+
+        async def handler(evt, d):
+            received_data.update(d)
+            await d["state"].set_state("Form:confirm")
+
+        await mw(handler, callback, data)
+
+        assert "state" in received_data
+        assert "raw_state" in received_data
+        assert received_data["raw_state"] is None
+        assert await received_data["state"].get_state() == "Form:confirm"
+
 # ──────────────────────────────────────────────
 # Dispatcher integration
 # ──────────────────────────────────────────────
