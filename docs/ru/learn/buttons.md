@@ -168,6 +168,7 @@ async def handle_menu(callback: CallbackQuery):
 - `callback.custom_data` — данные из `custom_data`;
 - `callback.message` — сообщение с кнопкой;
 - `callback.chat` — чат, в котором нажали кнопку;
+- `callback.from_user` — пользователь, нажавший кнопку (`EnvelopeAuthor`); доступно на TrueConf Server 5.5.11 и новее, на старых версиях — `None`;
 - `callback.command_source.button_id` — значение `button_id`, если оно было задано.
 
 ## Изменение меню после нажатия

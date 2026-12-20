@@ -6,6 +6,14 @@ icon: material/note-text
 
 # List of Changes
 
+## 1.5.6
+
+**Added:**
+
+- The `CallbackQuery.from_user` property — the user (`EnvelopeAuthor`) who clicked a `command` button. The data arrives in `commandSource.actor` starting with TrueConf Server 5.5.11+; on older server versions the property returns `None`. Previously, in group chats there was no way to tell who actually clicked the button
+
+- FSM now fully works in button-click handlers: thanks to `commandSource.actor`, `callback_query` handlers receive an injected `state` (read, write, `StateFilter`), separate for each user who clicks by default. On servers 5.5.6–5.5.10 the state is still not injected into these handlers
+
 ## 1.5.5
 
 **Fixed:**

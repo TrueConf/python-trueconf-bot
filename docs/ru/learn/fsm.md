@@ -408,6 +408,23 @@ async def process_age(msg: Message, state: FSMContext):
     await msg.answer("В каком городе вы живёте?")
 ```
 
+## Кнопки и FSM
+
+Нажатия inline-кнопок тоже участвуют в FSM. Начиная с TrueConf Server 5.5.11 в событии нажатия (`CallbackQuery`) приходит `commandSource.actor` — пользователь, нажавший кнопку, — и обработчик получает `state` так же, как обработчик сообщений:
+
+```python
+@router.callback_query(Form.confirm)
+async def process_confirm(callback: CallbackQuery, state: FSMContext):
+    await state.update_data(confirmed=True)
+    await state.set_state(Form.city)
+    await callback.edit_message(text="В каком городе вы живёте?", buttons=city_keyboard)
+```
+
+В групповом чате состояние по умолчанию отдельное для каждого нажавшего (стратегия `USER_IN_CHAT`): нажатие кнопки одним пользователем не влияет на сценарий другого.
+
+!!! warning
+    На TrueConf Server 5.5.6–5.5.10 событие нажатия не содержит информацию о пользователе, поэтому состояние в обработчики `callback_query` **не внедряется** — `state` будет недоступен. Обновите сервер до 5.5.11+ или не используйте FSM в обработчиках кнопок на старых версиях.
+
 ## Стратегии FSM
 
 По умолчанию состояние хранится **отдельно для каждого пользователя в каждом чате**. Это подходит для большинства ботов. Но иногда нужно иное поведение.

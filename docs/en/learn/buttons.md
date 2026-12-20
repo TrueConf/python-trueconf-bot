@@ -168,6 +168,7 @@ The click data is available through the properties of the `CallbackQuery` object
 - `callback.custom_data` — the data from `custom_data`;
 - `callback.message` — the message containing the button;
 - `callback.chat` — the chat in which the button was clicked;
+- `callback.from_user` — the user who clicked the button (`EnvelopeAuthor`); available on TrueConf Server 5.5.11/5.6.0 and newer, `None` on older versions;
 - `callback.command_source.button_id` — the `button_id` value, if specified.
 
 ## Updating a Menu After a Click
